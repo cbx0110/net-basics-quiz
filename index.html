@@ -137,6 +137,29 @@ html[data-theme="dark"] .logo{color:#04121f;border:1px solid rgba(255,255,255,.4
 .chip.ok{background:var(--ok-bg);color:var(--ok)}
 .chip.bad{background:var(--bad-bg);color:var(--bad)}
 
+/* ---------- 手机底部悬浮玻璃标签栏 ---------- */
+.tabbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:min(90vw,360px);display:none;z-index:60;padding:5px;border-radius:999px;
+  background:var(--glass);border:1px solid var(--b);
+  box-shadow:inset 0 1px 0 var(--hi), inset 0 -1px 0 rgba(255,255,255,.08), 0 16px 34px rgba(0,0,0,.28);
+  backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);
+  touch-action:none;user-select:none;-webkit-user-select:none;--i:0}
+html[data-theme="light"] .tabbar{box-shadow:inset 0 1px 0 var(--hi), 0 12px 28px rgba(26,35,56,.16)}
+body.tab-on .tabbar{display:flex}
+body.tab-on .wrap{padding-bottom:104px}
+.tabbar .tabpill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:999px;
+  background:var(--accent-soft);border:1px solid var(--line);
+  transform:translateX(calc(var(--i) * 100%));
+  transition:transform .34s cubic-bezier(.2,1,.3,1);pointer-events:none}
+.tabbar.dragging .tabpill{transition:none}
+.tabbar .tab{position:relative;z-index:1;flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:none;border:0;padding:8px 0 7px;color:var(--ink2);font-size:10.5px;font-weight:700;cursor:pointer;
+  border-radius:999px;transition:color .18s}
+.tabbar .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabbar .tab.on{color:var(--accent)}
+.tabbar .tab.near{color:var(--ink)}
+@media (min-width:641px){ .tabbar{display:none !important} body.tab-on .wrap{padding-bottom:0} }
+
 /* 内容层（标准表面，不叠玻璃） */
 .card{position:relative;background:var(--content);border:1px solid var(--b);border-radius:26px;padding:16px;margin:14px 0;
   box-shadow:inset 0 1px 0 var(--hi), var(--shadow);
@@ -447,13 +470,93 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
       cloud:'<path d="M7.4 18h9.4a3.4 3.4 0 0 0 .5-6.76A5.1 5.1 0 0 0 7.6 12 3 3 0 0 0 7.4 18Z"></path>',
       down:'<path d="M12 4.6v10.2M8.4 11.6 12 15.2l3.6-3.6"></path><path d="M4.8 19.4h14.4"></path>',
       up:'<path d="M12 15.4V5.2M8.4 8.6 12 5l3.6 3.6"></path><path d="M4.8 19.4h14.4"></path>',
-      check:'<circle cx="12" cy="12" r="9"></circle><path d="M7.8 12.4l2.9 2.9 5.5-6"></path>'
+      check:'<circle cx="12" cy="12" r="9"></circle><path d="M7.8 12.4l2.9 2.9 5.5-6"></path>',
+      grid:'<rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect>'
     };
     return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(p[name]||'')+'</svg>';
   }
   function tb(logo, title, sub){
     return '<div class="topbar"><div class="inner"><div class="logo">'+logoIcon()+'</div>'+
       '<div class="tbtext"><h1>'+title+'</h1><p>'+sub+'</p></div>'+themeBtn()+'</div></div>';
+  }
+
+  // ---------- 手机端底部悬浮玻璃标签栏（可点、可用手指横向拖动切换）
+  var TABS = [
+    { id:'home',  label:'练习', icon:'grid',  go:function(){ renderHome(); } },
+    { id:'wrong', label:'错题', icon:'book',  go:function(){ WB.mod=0; renderWrongBook(); } },
+    { id:'hist',  label:'历史', icon:'clock', go:function(){ renderHistory(); } },
+    { id:'sync',  label:'同步', icon:'cloud', go:function(){ renderSync(); } }
+  ];
+  function tabbar(active){
+    var bar = document.getElementById('tabbar');
+    if(!bar){
+      bar = document.createElement('div');
+      bar.id = 'tabbar'; bar.className = 'tabbar';
+      bar.innerHTML = '<div class="tabpill" id="tabPill"></div>' +
+        TABS.map(function(t){
+          return '<button class="tab" data-tab="'+t.id+'">'+ic(t.icon)+'<span>'+t.label+'</span></button>';
+        }).join('');
+      document.body.appendChild(bar);
+      bindTabDrag(bar);
+    }
+    var on = !!active;
+    document.body.classList.toggle('tab-on', on);
+    bar.setAttribute('data-active', active || '');
+    if(!on) return;
+    var idx = 0;
+    TABS.forEach(function(t,i){ if(t.id===active) idx = i; });
+    Array.prototype.forEach.call(bar.querySelectorAll('.tab'), function(b,i){ b.classList.toggle('on', i===idx); });
+    bar.style.setProperty('--i', idx);
+  }
+  function bindTabDrag(bar){
+    var pill = bar.querySelector('.tabpill');
+    var drag = null;
+    var suppressClick = false;
+    function posAt(clientX){
+      var r = bar.getBoundingClientRect();
+      var inner = r.width - 10;
+      var p = (clientX - r.left - 5) / inner * TABS.length;
+      return Math.max(0, Math.min(TABS.length - 0.001, p));
+    }
+    Array.prototype.forEach.call(bar.querySelectorAll('.tab'), function(b){
+      b.addEventListener('click', function(e){
+        if(suppressClick){ suppressClick = false; e.preventDefault(); return; }
+        var id = b.getAttribute('data-tab');
+        TABS.forEach(function(t){ if(t.id===id) t.go(); });
+      });
+    });
+    bar.addEventListener('pointerdown', function(e){
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      if(suppressClick) suppressClick = false;
+      drag = { x:e.clientX, moved:false, cur:null };
+      bar.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', function(e){
+      if(!drag) return;
+      if(!drag.moved && Math.abs(e.clientX - drag.x) < 8) return;
+      drag.moved = true;
+      var p = posAt(e.clientX);
+      var cell = (bar.clientWidth - 10) / TABS.length;
+      pill.style.transform = 'translateX(' + (p * cell).toFixed(1) + 'px)';
+      var fi = Math.min(TABS.length - 1, Math.round(p));
+      drag.cur = fi;
+      Array.prototype.forEach.call(bar.querySelectorAll('.tab'), function(b,i){ b.classList.toggle('near', i === fi); });
+      if(e.cancelable) e.preventDefault();
+    }, { passive:false });
+    function end(){
+      if(!drag) return;
+      var cur = drag.cur, moved = drag.moved;
+      drag = null;
+      bar.classList.remove('dragging');
+      Array.prototype.forEach.call(bar.querySelectorAll('.tab'), function(b){ b.classList.remove('near'); });
+      pill.style.transform = '';
+      if(moved){
+        suppressClick = true;
+        if(cur != null && TABS[cur]) TABS[cur].go();
+      }
+    }
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
   }
   function ringHtml(pct, has){
     var C = 251.3, v = has ? Math.max(0, Math.min(100, pct)) : 0;
@@ -599,8 +702,8 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
     html += '</div>';
     el.innerHTML = html;
     bindHome();
+    tabbar('home');
   }
-
   function bindHome(){
     Array.prototype.forEach.call(el.querySelectorAll('[data-paper]'), function(n){
       n.onclick = function(){
@@ -742,6 +845,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
       '· 想撤销：到 GitHub 令牌页面点 Revoke，再在这里点“断开同步”。</div>';
     html += '<div class="actions"><button class="btn ghost" id="syHome">返回首页</button></div></div>';
     el.innerHTML = html;
+    tabbar('sync');
 
     document.getElementById('syHome').onclick = renderHome;
     document.getElementById('sySave').onclick = function(){
@@ -844,6 +948,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
     html += '<button class="btn ghost" id="skip" style="flex:0 0 112px;padding:13px 8px;font-size:13px">不会，看答案</button>';
     html += '</div></div>';
     el.innerHTML = html;
+    tabbar(null);
 
     document.getElementById('quit').onclick = function(){ if(confirm('退出本次练习？已答的题目不会保存。')) renderHome(); };
     if(q.type==='choice'){
@@ -1031,6 +1136,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
     html += '<div class="card note" style="margin-top:14px">成绩已记入历史记录。错题自动进入错题本，可在首页“错题本”里反复练；在练习中答对会自动移出错题本。</div>';
     html += '</div>';
     el.innerHTML = html;
+    tabbar(null);
 
     document.getElementById('home').onclick = renderHome;
     document.getElementById('again').onclick = function(){ startQuiz(S.paper, S.qs.slice()); };
@@ -1083,6 +1189,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
       '<div class="sheetmeta">'+todayStr(Date.now())+' · 共 '+items.length+' 题 · 计算机网络基础刷题系统</div>'+
       sheetBody(items)+'</div></div>';
     el.innerHTML = html;
+    tabbar(null);
     window.scrollTo(0,0);
     document.getElementById('doPrint').onclick = function(){ window.print(); };
     document.getElementById('pBack').onclick = function(){ if(typeof printBack==='function') printBack(); };
@@ -1189,6 +1296,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
     html += '<div class="card note">小提示：在“只练错题”里答对某题，它会自动从错题本移出；错题本记录了最近一次答错时你的答案。</div>';
     html += '</div>';
     el.innerHTML = html;
+    tabbar('wrong');
 
     Array.prototype.forEach.call(el.querySelectorAll('[data-fm]'), function(n){
       n.onclick = function(){ WB.mod = +n.getAttribute('data-fm'); renderWrongBook(); };
@@ -1234,6 +1342,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
     }
     html += '</div>';
     el.innerHTML = html;
+    tabbar('hist');
     Array.prototype.forEach.call(el.querySelectorAll('[data-hi]'), function(n){
       n.onclick = function(){ renderHistDetail(+n.getAttribute('data-hi')); };
     });
@@ -1271,6 +1380,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
     }
     html += '<div class="actions" style="margin-top:6px"><button class="btn ghost" id="backHist">返回历史</button><button class="btn ghost" id="home">返回首页</button></div></div>';
     el.innerHTML = html;
+    tabbar('hist');
     document.getElementById('backHist').onclick = renderHistory;
     document.getElementById('home').onclick = renderHome;
     var da = document.getElementById('dAgain');
