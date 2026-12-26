@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -118,6 +118,50 @@ html[data-theme="dark"] .logo{color:#04121f;border:1px solid rgba(255,255,255,.4
   box-shadow:inset 0 1px 0 var(--hi), var(--shadow-s);backdrop-filter:var(--blur-s);-webkit-backdrop-filter:var(--blur-s)}
 .themebtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .themebtn:active{transform:scale(.93)}
+
+/* 右上角登录 */
+.loginbtn{margin-left:auto;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 8px;border-radius:999px;
+  border:1px solid var(--b);background:var(--surf3);color:var(--ink);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+  box-shadow:inset 0 1px 0 var(--hi), var(--shadow-s);backdrop-filter:var(--blur-s);-webkit-backdrop-filter:var(--blur-s);
+  transition:transform .16s ease}
+.loginbtn:active{transform:scale(.95)}
+.loginbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.loginbtn .ava{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;
+  color:#fff;background:linear-gradient(170deg,#1cb8a1,#0f9d8a)}
+html[data-theme="dark"] .loginbtn .ava{color:#04121f;background:linear-gradient(170deg,rgba(160,240,255,.95),rgba(60,170,255,.85))}
+.loginbtn b{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.2px}
+.topbar .loginbtn + .themebtn{margin-left:0}
+@media (max-width:390px){ .loginbtn b{max-width:52px} }
+/* 登录面板 */
+.lgmask{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;
+  padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.lgmask-bd{position:absolute;inset:0;background:rgba(8,14,22,.44);animation:fadeIn .22s ease}
+.lgcard{position:relative;width:min(100%,420px);background:var(--content);border:1px solid var(--b);border-radius:26px;
+  padding:18px 18px 16px;box-shadow:0 26px 60px rgba(6,12,22,.34), inset 0 1px 0 var(--hi);
+  backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  animation:sheetUp .34s cubic-bezier(.18,1.2,.3,1)}
+@keyframes sheetUp{from{transform:translateY(18px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.lghead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.lghead b{font-size:15px;flex:1 1 auto;color:var(--ink)}
+.lghead i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+  border:1px solid var(--line);border-radius:999px;padding:3px 9px;margin-left:8px}
+.lgx{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--b);background:var(--surf3);
+  color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.lgx svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.field{display:block;margin:11px 0}
+.field span{display:block;font-size:11.5px;color:var(--ink2);font-weight:700;margin-bottom:6px}
+.field span em{font-style:normal;color:var(--accent);font-weight:700;margin-left:5px;font-size:10.5px}
+.field input{width:100%;box-sizing:border-box;border:1px solid var(--b);background:var(--surf2);color:var(--ink);
+  border-radius:14px;padding:11px 13px;font-family:inherit;font-size:14px;outline:none;
+  transition:border-color .18s ease, box-shadow .18s ease}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field.bad input{border-color:#d9534f;box-shadow:0 0 0 3px rgba(217,83,79,.16)}
+.lgacts{display:flex;gap:10px;margin-top:15px}
+.lgacts .btn{flex:1 1 0;padding:12px 14px;font-size:13.5px}
+.lgtip{font-size:11px;color:var(--ink2);line-height:1.65;margin:12px 0 0}
+@media (min-width:641px){ .lgmask{align-items:center} }
 
 /* 答题页头 */
 .qhead{position:sticky;top:0;z-index:40;background:var(--bg-a);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-bottom:1px solid var(--line2);padding:10px 16px}
@@ -362,6 +406,9 @@ html[data-theme="dark"] .fill input{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
 .hitem .hm{flex:1 1 auto;min-width:0}
 .hitem .hm>div:first-child{font-weight:700}
 .hitem .hd{font-size:11.5px;color:var(--ink2)}
+.hitem .sidtag{font-style:normal;font-weight:700;font-size:10.5px;color:var(--accent);background:var(--accent-soft);
+  border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  vertical-align:1px}
 .hitem .arr{color:var(--ink2);font-size:18px}
 .empty{color:var(--ink2);font-size:13px;text-align:center;padding:24px 0}
 .note{font-size:11.5px;color:var(--ink2);line-height:1.7}
@@ -469,6 +516,69 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
     '<path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5"></path></svg>'; }
   function icMoon(){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"></path></svg>'; }
   function themeBtn(){ return '<button class="themebtn" id="themeBtn" aria-label="切换深浅色">' + (theme()==='light' ? icMoon() : icSun()) + '</button>'; }
+
+  // ---------- 登录（学号 / 姓名 / 班级，只存本机）
+  function user(){ try{ return JSON.parse(localStorage.getItem('nq_user')||'null'); }catch(e){ return null; } }
+  function saveUser(u){ try{ if(u) localStorage.setItem('nq_user', JSON.stringify(u)); else localStorage.removeItem('nq_user'); }catch(e){} }
+  function icUser(){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.3" r="3.7"></circle>'+
+    '<path d="M4.9 19.6c1.2-3.4 3.9-5.1 7.1-5.1s5.9 1.7 7.1 5.1"></path></svg>'; }
+  function icX(){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6"></path></svg>'; }
+  function loginBtnHtml(){
+    var u = user();
+    if(!u) return icUser() + '<b>登录</b>';
+    var ch = String(u.name || '').trim().charAt(0) || String(u.sid || '').slice(-2) || '我';
+    return '<i class="ava">' + esc(ch) + '</i><b>' + esc(u.sid || u.name || '已登录') + '</b>';
+  }
+  function loginBtn(){ return '<button class="loginbtn" id="loginBtn" aria-label="登录">' + loginBtnHtml() + '</button>'; }
+  function closeLogin(){
+    var s = document.getElementById('loginSheet');
+    if(s) s.parentNode.removeChild(s);
+  }
+  function openLogin(){
+    closeLogin();
+    var u = user() || { sid:'', name:'', cls:'' };
+    var wrap = document.createElement('div');
+    wrap.id = 'loginSheet'; wrap.className = 'lgmask';
+    wrap.innerHTML =
+      '<div class="lgmask-bd" id="sheetBd"></div>' +
+      '<div class="lgcard">' +
+        '<div class="lghead"><b>学习档案' + (user() ? '<i>已登录</i>' : '') + '</b>' +
+          '<button class="lgx" id="sheetX" aria-label="关闭">' + icX() + '</button></div>' +
+        '<label class="field" id="fSid"><span>学号<em>必填</em></span>' +
+          '<input id="lgSid" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="例如 2023010101" value="' + esc(u.sid||'') + '"></label>' +
+        '<label class="field"><span>姓名</span>' +
+          '<input id="lgName" autocomplete="off" maxlength="20" placeholder="选填，答完题成绩单上会显示" value="' + esc(u.name||'') + '"></label>' +
+        '<label class="field"><span>班级</span>' +
+          '<input id="lgCls" autocomplete="off" maxlength="30" placeholder="选填，例如 计科 2101" value="' + esc(u.cls||'') + '"></label>' +
+        '<div class="lgacts">' +
+          (user() ? '<button class="btn ghost" id="lgOut">退出登录</button>' : '') +
+          '<button class="btn" id="lgSave">保存</button></div>' +
+        '<p class="lgtip">学号、姓名、班级只保存在这台设备的浏览器里（换设备需重填）；云同步只上传刷题记录与错题，不上传这些信息。学号会写进导出的备份文件名。</p>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    var sid = document.getElementById('lgSid');
+    if(sid) setTimeout(function(){ if(!user()) sid.focus(); }, 220);
+  }
+  function submitLogin(){
+    var sidEl = document.getElementById('lgSid'), nmEl = document.getElementById('lgName'), clEl = document.getElementById('lgCls');
+    var sid = (sidEl.value || '').replace(/\s+/g, ''), nm = (nmEl.value || '').trim(), cl = (clEl.value || '').trim();
+    var fSid = document.getElementById('fSid');
+    if(!/^[0-9A-Za-z_-]{2,20}$/.test(sid)){
+      fSid.classList.add('bad');
+      toast('学号请填 2-20 位数字、字母');
+      sidEl.focus(); return;
+    }
+    saveUser({ sid:sid, name:nm, cls:cl, ts:Date.now() });
+    closeLogin();
+    toast('已登录 · 学号 ' + sid);
+    renderHome();
+  }
+  function logout(){
+    saveUser(null);
+    closeLogin();
+    toast('已退出登录，刷题记录仍保留在本机');
+    renderHome();
+  }
   function logoIcon(){ return '<svg viewBox="0 0 32 32" aria-hidden="true">'+
     '<circle cx="16" cy="16" r="4.6"></circle>'+
     '<circle cx="16" cy="5.2" r="2.9"></circle>'+
@@ -489,7 +599,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
   }
   function tb(logo, title, sub){
     return '<div class="topbar"><div class="inner"><div class="logo">'+logoIcon()+'</div>'+
-      '<div class="tbtext"><h1>'+title+'</h1><p>'+sub+'</p></div>'+themeBtn()+'</div></div>';
+      '<div class="tbtext"><h1>'+title+'</h1><p>'+sub+'</p></div>'+loginBtn()+themeBtn()+'</div></div>';
   }
 
   // ---------- 手机端底部悬浮玻璃标签栏（液态玻璃胶囊：按压缩放 + 拖动流动）
@@ -737,7 +847,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
     html += '</div></details>';
 
     var syncOn = !!(syncCfg().owner && syncCfg().token);
-    html += '<div class="section-title">我的<span>数据存在本机浏览器</span></div><div class="mytiles">'+
+    html += '<div class="section-title">我的<span>'+(user() ? ('学号 '+esc(user().sid)+(user().name ? ' · '+esc(user().name) : '')) : '数据存在本机浏览器')+'</span></div><div class="mytiles">'+
       '<div class="mytile" id="goWrong"><span class="mi">'+ic('book')+'</span><b>错题本</b><i>'+wrongIds.length+' 道</i></div>'+
       '<div class="mytile" id="goHist"><span class="mi">'+ic('clock')+'</span><b>历史记录</b><i>'+hist.length+' 次</i></div>'+
       '<div class="mytile" id="goSync"><span class="mi">'+ic('cloud')+'</span><b>云同步</b><i>'+(syncOn?'已开启':'未开启')+'</i></div>'+
@@ -915,11 +1025,12 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
 
   // ---------- 备份 / 恢复（换设备时把记录带走）
   function exportBackup(){
-    var data = { app:'net-basics-quiz', v:1, ts:Date.now(), hist:store.hist(), wrong:store.wrong() };
+    var u = user();
+    var data = { app:'net-basics-quiz', v:1, ts:Date.now(), user:u||null, hist:store.hist(), wrong:store.wrong() };
     var blob = new Blob([JSON.stringify(data)], {type:'application/json'});
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
-    a.href = url; a.download = '刷题记录备份_'+dateTag(Date.now())+'.json';
+    a.href = url; a.download = '刷题记录'+(u && u.sid ? '_'+safeName(u.sid)+(u.name ? '_'+safeName(u.name) : '') : '')+'_'+dateTag(Date.now())+'.json';
     document.body.appendChild(a); a.click();
     setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1200);
     toast('已导出备份（在浏览器“下载”里）');
@@ -1144,12 +1255,13 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
     var dur = Date.now()-S.startAt;
     var hist = store.hist();
     hist.push({ ts:Date.now(), name:S.paper, correct:correct, total:total, score:score, dur:dur,
+      sid: user() ? user().sid : '', who: user() ? (user().name||'') : '',
       wrong: S.rec.filter(function(r){return !r.correct;}).map(function(r){ return {id:r.id, your:r.your}; }) });
     store.saveHist(hist);
     try{ syncNow(true); }catch(e){}
 
     var cls = score>=90?'ok':(score>=60?'mid':'bad');
-    var html = tb('分', esc(S.paper)+' · 成绩', todayStr(Date.now()));
+    var html = tb('分', esc(S.paper)+' · 成绩', (user() ? (esc(user().sid) + (user().name ? ' · '+esc(user().name) : '')) + ' · ' : '') + todayStr(Date.now()));
     html += '<div class="wrap">';
     html += '<div class="card"><div class="score '+cls+'"><span class="n">'+score+'</span><span class="u">分</span></div>'+
       '<div class="statline" style="margin-top:10px">'+
@@ -1382,7 +1494,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
       hist.forEach(function(x){
         var h = x.h;
         var cls = h.score>=90?'var(--ok)':(h.score>=60?'var(--amber)':'var(--bad)');
-        html += '<div class="hitem" data-hi="'+x.i+'"><div class="hs" style="color:'+cls+'">'+h.score+'</div><div class="hm"><div>'+esc(h.name)+'</div><div class="hd">'+todayStr(h.ts)+' · '+h.correct+'/'+h.total+' 正确 · 用时 '+fmtDur(h.dur)+'</div></div><div class="arr">›</div></div>';
+        html += '<div class="hitem" data-hi="'+x.i+'"><div class="hs" style="color:'+cls+'">'+h.score+'</div><div class="hm"><div>'+esc(h.name)+(h.sid ? ' <i class="sidtag">'+esc(h.sid)+'</i>' : '')+'</div><div class="hd">'+todayStr(h.ts)+' · '+h.correct+'/'+h.total+' 正确 · 用时 '+fmtDur(h.dur)+'</div></div><div class="arr">›</div></div>';
       });
       html += '</div>';
       html += '<div class="actions"><button class="btn ghost" id="clr">清空历史</button><button class="btn ghost" id="home">返回首页</button></div>';
@@ -1469,7 +1581,17 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
       var tb1 = document.getElementById('themeBtn');
       if(tb1) tb1.innerHTML = theme()==='light' ? icMoon() : icSun();
     }
+    if(t && t.closest){
+      if(t.closest('#loginBtn')){ openLogin(); return; }
+      if(t.closest('#sheetX') || t.closest('#sheetBd')){ closeLogin(); return; }
+      if(t.closest('#lgSave')){ submitLogin(); return; }
+      if(t.closest('#lgOut')){ logout(); return; }
+    }
   });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && document.getElementById('loginSheet')) closeLogin();
+    if(e.key === 'Enter' && document.getElementById('loginSheet')) submitLogin();
+  }, true);
 
   renderHome();
   if(syncCfg().token){
