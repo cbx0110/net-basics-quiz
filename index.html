@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -161,6 +161,39 @@ html[data-theme="dark"] .loginbtn .ava{color:#04121f;background:linear-gradient(
 .lgacts{display:flex;gap:10px;margin-top:15px}
 .lgacts .btn{flex:1 1 0;padding:12px 14px;font-size:13.5px}
 .lgtip{font-size:11px;color:var(--ink2);line-height:1.65;margin:12px 0 0}
+/* 外观设置 */
+.seg{display:flex;gap:6px;background:var(--surf2);border:1px solid var(--b);border-radius:15px;padding:4px;margin:4px 0 6px}
+.segbtn{flex:1 1 0;border:0;background:none;border-radius:11px;padding:10px 6px;font-family:inherit;font-size:13px;font-weight:700;
+  color:var(--ink2);cursor:pointer;transition:background .2s ease, color .2s ease}
+.segbtn.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--line)}
+.setrow{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line2)}
+.setlb{flex:1 1 auto;min-width:0}
+.setlb b{display:block;font-size:13.5px;color:var(--ink)}
+.setlb i{display:block;font-style:normal;font-size:11px;color:var(--ink2);line-height:1.55;margin-top:3px}
+.switch{flex:0 0 auto;width:50px;height:30px;border-radius:999px;border:1px solid var(--b);background:var(--surf2);
+  position:relative;cursor:pointer;padding:0;transition:background .22s ease}
+.switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.28);transition:transform .28s cubic-bezier(.2,1.4,.3,1)}
+.switch.on{background:var(--accent)}
+.switch.on i{transform:translateX(20px)}
+/* 关闭液态玻璃：去掉模糊、流动光带与半透明，换成纯色表面 */
+html[data-glass="off"] *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+html[data-theme="dark"][data-glass="off"] body:before,
+html[data-theme="dark"][data-glass="off"] body:after,
+html[data-theme="dark"][data-glass="off"] .btn:after,
+html[data-theme="dark"][data-glass="off"] .btn:before,
+html[data-theme="dark"][data-glass="off"] .card:after{display:none !important}
+html[data-theme="dark"][data-glass="off"]{
+  --glass:#131822; --glass-edge:#1b2130;
+  --surf:#171c26; --surf2:#151a23; --surf3:#181e28;
+  --surf-btn:#2f9dff; --surf-btn-ghost:#1c222c;
+  --blur:none; --blur-s:none;
+  --hi:rgba(255,255,255,.06);
+  --shadow:0 2px 10px rgba(0,0,0,.5); --shadow-s:0 1px 5px rgba(0,0,0,.45);
+  --btn-shadow:inset 0 1px 0 rgba(255,255,255,.18); --ghost-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+  --content:linear-gradient(180deg,#151a23,#12161e);
+  --bg-a:#0b0e14; --bg:#080a0e}
+html[data-glass="off"] .tabbar{box-shadow:0 10px 24px rgba(0,0,0,.30)}
 @media (min-width:641px){ .lgmask{align-items:center} }
 
 /* 答题页头 */
@@ -523,6 +556,42 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
   function icUser(){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.3" r="3.7"></circle>'+
     '<path d="M4.9 19.6c1.2-3.4 3.9-5.1 7.1-5.1s5.9 1.7 7.1 5.1"></path></svg>'; }
   function icX(){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6"></path></svg>'; }
+  function icGear(){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+
+    '<circle cx="12" cy="12" r="3.1"></circle>'+
+    '<path d="M19.2 14.2a1.6 1.6 0 0 0 .3 1.8l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a1.9 1.9 0 1 1-3.8 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1h-.2a1.9 1.9 0 0 1 0-3.8h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5v-.2a1.9 1.9 0 1 1 3.8 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a1.9 1.9 0 0 1 0 3.8h-.1a1.6 1.6 0 0 0-1.5 1Z"></path></svg>'; }
+  // 液态玻璃开关
+  function glassOn(){ try{ return (localStorage.getItem('nq_glass') || 'on') !== 'off'; }catch(e){ return true; } }
+  function applyGlass(){ document.documentElement.setAttribute('data-glass', glassOn() ? 'on' : 'off'); }
+  function setGlass(v){
+    try{ localStorage.setItem('nq_glass', v ? 'on' : 'off'); }catch(e){}
+    applyGlass();
+  }
+  function paintThemeBtn(){ var b = document.getElementById('themeBtn'); if(b) b.innerHTML = theme()==='light' ? icMoon() : icSun(); }
+  function closeSettings(){ var s = document.getElementById('setSheet'); if(s) s.parentNode.removeChild(s); }
+  function openSettings(){
+    closeLogin(); closeSettings();
+    var th = theme(), gl = glassOn();
+    var w = document.createElement('div');
+    w.id = 'setSheet'; w.className = 'lgmask';
+    w.innerHTML =
+      '<div class="lgmask-bd" id="setBd"></div>' +
+      '<div class="lgcard">' +
+        '<div class="lghead"><b>外观设置</b>' +
+          '<button class="lgx" id="setX" aria-label="关闭">' + icX() + '</button></div>' +
+        '<div class="setrow" style="border-top:0;padding-top:2px">' +
+          '<div class="setlb"><b>主题</b><i>浅色是暖米纸感，深色是暗夜</i></div></div>' +
+        '<div class="seg" id="segTheme">' +
+          '<button class="segbtn' + (th==='light'?' on':'') + '" data-th="light">浅色</button>' +
+          '<button class="segbtn' + (th==='dark'?' on':'') + '" data-th="dark">深色</button>' +
+        '</div>' +
+        '<div class="setrow"><div class="setlb"><b>液态玻璃效果</b>' +
+          '<i>深色主题下的背景模糊、边缘高光与流动光带；关掉后变成纯色界面，更省电、旧手机更顺</i></div>' +
+          '<button class="switch' + (gl?' on':'') + '" id="glassSw" role="switch" aria-checked="' + (gl?'true':'false') + '" aria-label="液态玻璃效果"><i></i></button></div>' +
+        '<p class="lgtip" id="setHint" style="display:' + (th==='light' ? 'block' : 'none') + '">当前是浅色主题，液态玻璃只在深色主题下生效；切到「深色」就能看到区别。</p>' +
+        '<p class="lgtip">设置只保存在这台设备。顶栏右上角的月亮 / 太阳按钮仍可一键切换深浅色。</p>' +
+      '</div>';
+    document.body.appendChild(w);
+  }
   function loginBtnHtml(){
     var u = user();
     if(!u) return icUser() + '<b>登录</b>';
@@ -543,13 +612,14 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
       '<div class="lgmask-bd" id="sheetBd"></div>' +
       '<div class="lgcard">' +
         '<div class="lghead"><b>学习档案' + (user() ? '<i>已登录</i>' : '') + '</b>' +
+          '<button class="lgx" id="lgSet" aria-label="外观设置">' + icGear() + '</button>' +
           '<button class="lgx" id="sheetX" aria-label="关闭">' + icX() + '</button></div>' +
         '<label class="field" id="fSid"><span>学号<em>必填</em></span>' +
-          '<input id="lgSid" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="例如 2023010101" value="' + esc(u.sid||'') + '"></label>' +
+          '<input id="lgSid" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="例如 266xxxx" value="' + esc(u.sid||'') + '"></label>' +
         '<label class="field"><span>姓名</span>' +
           '<input id="lgName" autocomplete="off" maxlength="20" placeholder="选填，答完题成绩单上会显示" value="' + esc(u.name||'') + '"></label>' +
         '<label class="field"><span>班级</span>' +
-          '<input id="lgCls" autocomplete="off" maxlength="30" placeholder="选填，例如 计科 2101" value="' + esc(u.cls||'') + '"></label>' +
+          '<input id="lgCls" autocomplete="off" maxlength="30" placeholder="例如 266-xx" value="' + esc(u.cls||'') + '"></label>' +
         '<div class="lgacts">' +
           (user() ? '<button class="btn ghost" id="lgOut">退出登录</button>' : '') +
           '<button class="btn" id="lgSave">保存</button></div>' +
@@ -1586,13 +1656,40 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
       if(t.closest('#sheetX') || t.closest('#sheetBd')){ closeLogin(); return; }
       if(t.closest('#lgSave')){ submitLogin(); return; }
       if(t.closest('#lgOut')){ logout(); return; }
+      if(t.closest('#lgSet')){ openSettings(); return; }
+      if(t.closest('#setX') || t.closest('#setBd')){ closeSettings(); return; }
+      var seg = t.closest('#segTheme .segbtn');
+      if(seg){
+        try{ localStorage.setItem('nq_theme', seg.getAttribute('data-th')); }catch(err){}
+        applyTheme(); paintThemeBtn();
+        Array.prototype.forEach.call(document.querySelectorAll('#segTheme .segbtn'), function(b){
+          b.classList.toggle('on', b === seg);
+        });
+        var hint = document.getElementById('setHint');
+        if(hint) hint.style.display = (seg.getAttribute('data-th')==='light') ? 'block' : 'none';
+        return;
+      }
+      if(t.closest('#glassSw')){
+        var sw = t.closest('#glassSw');
+        var on = !(sw.classList.contains('on'));
+        setGlass(on);
+        sw.classList.toggle('on', on);
+        sw.setAttribute('aria-checked', on ? 'true' : 'false');
+        toast(on ? '已开启液态玻璃效果' : '已关闭液态玻璃效果（纯色界面）');
+        return;
+      }
     }
   });
   document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && document.getElementById('loginSheet')) closeLogin();
+    if(e.key === 'Escape'){
+      if(document.getElementById('setSheet')){ closeSettings(); return; }
+      if(document.getElementById('loginSheet')) closeLogin();
+    }
     if(e.key === 'Enter' && document.getElementById('loginSheet')) submitLogin();
   }, true);
 
+  applyTheme();
+  applyGlass();
   renderHome();
   if(syncCfg().token){
     syncNow(true).then(function(ok){ if(ok && document.getElementById('goWrong')) renderHome(); });
