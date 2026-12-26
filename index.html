@@ -191,6 +191,7 @@ html[data-theme="dark"] .ring .ring-fg{stroke:url(#gRingD);filter:drop-shadow(0 
   box-shadow:inset 0 1px 0 var(--hi), var(--shadow-s);backdrop-filter:var(--blur-s);-webkit-backdrop-filter:var(--blur-s)}
 .mod b{display:block;font-size:20px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:800;color:var(--accent);line-height:1.35}
 .mod span{font-size:10.5px;color:var(--ink2)}
+.mod i{display:block;font-style:normal;font-size:9.5px;color:var(--bad);margin-top:1px}
 .mod:active{transform:scale(.96)}
 
 /* 知识点 */
@@ -290,6 +291,19 @@ html[data-theme="dark"] .fill input{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
 .footbar{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 0 10px;
   background:linear-gradient(180deg, transparent, var(--bg) 55%)}
 .footbar .btn{flex:1}
+
+/* 入场动效（题目切换、选项依次浮现） */
+.rise{animation:rise .34s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.opts .opt{animation:rise .40s cubic-bezier(.22,1,.36,1) backwards}
+.opts .opt:nth-child(1){animation-delay:.02s}
+.opts .opt:nth-child(2){animation-delay:.07s}
+.opts .opt:nth-child(3){animation-delay:.12s}
+.opts .opt:nth-child(4){animation-delay:.17s}
+.heroagain{margin-top:10px}
+@media (prefers-reduced-motion:reduce){
+  .rise,.opts .opt{animation:none !important}
+}
 
 /* 成绩 */
 .score{display:flex;align-items:baseline;gap:8px}
@@ -513,11 +527,19 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
     var hist = store.hist();
     var wrongIds = store.wrong();
     var avg = 0; if(hist.length){ avg = Math.round(hist.reduce(function(a,b){return a+b.score;},0)/hist.length); }
-    var modCount = {};
+    var modCount = {}, modWrong = {};
     BANK.questions.forEach(function(q){ modCount[q.module]=(modCount[q.module]||0)+1; });
+    var byIdMap = {}; BANK.questions.forEach(function(q){ byIdMap[q.id]=q; });
+    wrongIds.forEach(function(w){ var q=byIdMap[w.id]; if(q){ modWrong[q.module]=(modWrong[q.module]||0)+1; } });
     var secs = allSections();
 
+    // 每套试卷最近一次成绩
+    var lastByPaper = {};
+    hist.forEach(function(h){ if(h && h.name) lastByPaper[h.name] = h; });
+
     var last = hist.length? hist[hist.length-1] : null;
+    var lastPaper = null;
+    BANK.papers.forEach(function(p){ if(last && p.name===last.name) lastPaper = p; });
     var html = '';
     html += tb('网', '计算机网络基础', '刷题系统 · '+BANK.questions.length+' 题');
     html += '<div class="wrap">';
@@ -531,6 +553,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
         '<div class="kicker">'+(hist.length? '学习进度' : '准备开始')+'</div>'+
         '<div class="heroline">'+(hist.length? ('平均分 '+avg+' 分') : '还没练过，先来一套')+'</div>'+
         '<div class="herosub">'+(last? ('上次：'+esc(last.name)+' · '+last.score+' 分 · '+todayStr(last.ts).slice(5,16)) : '做完一题马上看答案，错题自动进错题本')+'</div>'+
+        (lastPaper? '<button class="btn small heroagain" id="heroAgain">再练一次 '+esc(lastPaper.name)+'</button>' : '')+
       '</div>'+
       '</div>'+
       '<div class="herostats">'+
@@ -541,16 +564,18 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
 
     html += '<div class="section-title">选择试卷<span>点击开始</span></div><div class="papers">';
     BANK.papers.forEach(function(p){
+      var h = lastByPaper[p.name];
       html += '<div class="paper" data-paper="'+p.id+'" style="--c:'+p.color+'">'+
         '<div class="paper-top"><span class="ptag">'+esc(p.tag)+'</span><span class="pnum">'+p.count+'</span></div>'+
         '<div class="pn">'+esc(p.name)+'</div><div class="pd">'+esc(p.desc)+'</div>'+
-        '<div class="pmore">开始练习 →</div></div>';
+        '<div class="pmore">'+(h? ('上次 '+h.score+' 分 · 再练一次 →') : '开始练习 →')+'</div></div>';
     });
     html += '</div>';
 
     html += '<div class="section-title">按模块练习<span>只抽该模块的题</span></div><div class="mods">';
     [1,2,3,4,5].forEach(function(m){
-      html += '<div class="mod" data-mod="'+m+'"><b>'+modCount[m]+'</b><span>模块 '+m+'</span></div>';
+      html += '<div class="mod" data-mod="'+m+'"><b>'+modCount[m]+'</b><span>模块 '+m+'</span>'+
+        (modWrong[m]? '<i>错 '+modWrong[m]+'</i>' : '')+'</div>';
     });
     html += '</div>';
 
@@ -602,6 +627,11 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
       };
     });
     var w=document.getElementById('goWrong'); if(w) w.onclick=function(){ WB.mod=0; renderWrongBook(); };
+    var ha=document.getElementById('heroAgain');
+    if(ha){
+      var lp=null; BANK.papers.forEach(function(x){ if(ha.textContent.indexOf(x.name)>=0) lp=x; });
+      if(lp) ha.onclick = function(){ var qs=paperQs(lp); if(qs.length) startQuiz(lp.name, qs); };
+    }
     var h=document.getElementById('goHist'); if(h) h.onclick=renderHistory;
     var be=document.getElementById('bkExp'); if(be) be.onclick=exportBackup;
     var bi=document.getElementById('bkImp'); if(bi) bi.onclick=importBackup;
@@ -787,7 +817,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
       (S.rec.length? '<span class="chip amber">已答对 '+right+'</span>':'')+'</div></div>';
 
     html += '<div class="wrap">';
-    html += '<div class="card">';
+    html += '<div class="card rise">';
     html += '<div class="stem">'+esc(q.stem).replace(/_{2,}/g,'<span style="display:inline-block;border-bottom:2px solid var(--ink2);padding:0 14px"></span>');
     if(q.images && q.images.length){ q.images.forEach(function(src){ html += '<img src="'+src+'" alt="题图">'; }); }
     html += '</div>';
@@ -1252,6 +1282,28 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
   }
 
   applyTheme();
+  // 键盘快捷键：A/B/C/D 或 1-4 选选项，Enter 提交 / 下一题，答完后空格也可下一题
+  document.addEventListener('keydown', function(e){
+    var sb = document.getElementById('submit');
+    if(!sb) return;
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    var q = S.qs[S.i]; if(!q) return;
+    var key = e.key, low = String(key).toLowerCase();
+    if(!S.submitted){
+      var tag = (e.target && e.target.tagName) || '';
+      if(q.type==='choice' && tag!=='INPUT'){
+        var map = {a:'A',b:'B',c:'C',d:'D','1':'A','2':'B','3':'C','4':'D'};
+        var k = map[low];
+        if(k){
+          var b = document.querySelector('.opt[data-k="'+k+'"]');
+          if(b){ b.click(); e.preventDefault(); return; }
+        }
+      }
+      if(key==='Enter' && !sb.disabled){ sb.click(); e.preventDefault(); return; }
+    } else if(key==='Enter' || key===' '){
+      e.preventDefault(); sb.click();
+    }
+  });
   document.addEventListener('click', function(e){
     var t = e.target;
     if(t && t.closest && t.closest('#themeBtn')){
