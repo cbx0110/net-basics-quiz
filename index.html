@@ -150,7 +150,8 @@ html[data-theme="dark"] .loginbtn .ava{color:#04121f;background:linear-gradient(
 .lgmask{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;
   padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
 .lgmask-bd{position:absolute;inset:0;background:rgba(8,14,22,.44);animation:fadeIn .22s ease}
-.lgcard{position:relative;width:min(100%,420px);background:var(--content);border:1px solid var(--b);border-radius:26px;
+.lgcard{position:relative;width:min(100%,420px);max-height:min(88vh,760px);overflow-y:auto;overscroll-behavior:contain;
+  background:var(--content);border:1px solid var(--b);border-radius:26px;
   padding:18px 18px 16px;box-shadow:0 26px 60px rgba(6,12,22,.34), inset 0 1px 0 var(--hi);
   backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
   animation:sheetUp .34s cubic-bezier(.18,1.2,.3,1)}
@@ -173,7 +174,11 @@ html[data-theme="dark"] .loginbtn .ava{color:#04121f;background:linear-gradient(
 .field.bad input{border-color:#d9534f;box-shadow:0 0 0 3px rgba(217,83,79,.16)}
 .lgacts{display:flex;gap:10px;margin-top:15px}
 .lgacts .btn{flex:1 1 0;padding:12px 14px;font-size:13.5px}
-.lgtip{font-size:11px;color:var(--ink2);line-height:1.65;margin:12px 0 0}
+.lgtip{font-size:11px;color:var(--ink2);line-height:1.65;margin:10px 0 0}
+.sethead{margin:20px 0 2px;font-size:11.5px;font-weight:800;color:var(--ink2);letter-spacing:.8px}
+.setrow .btn.small{flex:0 0 auto;padding:8px 15px;font-size:12.5px}
+.btn.ghost.danger{color:var(--bad);border-color:rgba(192,57,43,.38)}
+.btn.ghost.danger:hover:not(:disabled){border-color:var(--bad);color:var(--bad)}
 /* 外观设置 */
 .seg{display:flex;gap:6px;background:var(--surf2);border:1px solid var(--b);border-radius:15px;padding:4px;margin:4px 0 6px}
 .segbtn{flex:1 1 0;border:0;background:none;border-radius:11px;padding:10px 6px;font-family:inherit;font-size:13px;font-weight:700;
@@ -283,7 +288,7 @@ html[data-theme="dark"] .card:after{background:radial-gradient(120% 70% at 12% -
 .hero{overflow:hidden;padding:18px}
 .hero-top{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
 .ringwrap{position:relative;width:92px;height:92px;flex:0 0 auto}
-.ring{width:92px;height:92px;transform:rotate(-90deg);display:block}
+.ring{width:100%;height:100%;transform:rotate(-90deg);display:block}
 .ring circle{fill:none;stroke-width:9;stroke-linecap:round}
 .ring .ring-bg{stroke:var(--line2)}
 .ring .ring-fg{stroke:url(#gRing);filter:drop-shadow(0 0 6px rgba(94,203,255,.5))}
@@ -619,7 +624,7 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
   .fchip{font-size:14px;padding:8px 16px}
   .inp{font-size:16.5px;padding:14px 16px}
   /* 弹层 */
-  .lgcard{padding:24px 26px 22px;border-radius:28px}
+  .lgcard{padding:24px 26px 22px;border-radius:28px;width:min(100%,470px)}
   .lghead b{font-size:17.5px}
   .field span{font-size:13px}
   .field input{font-size:16px;padding:14px 16px}
@@ -725,13 +730,19 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
   function closeSettings(){ var s = document.getElementById('setSheet'); if(s) s.parentNode.removeChild(s); }
   function openSettings(){
     closeLogin(); closeSettings();
-    var th = theme(), gl = glassOn();
+    var th = theme(), gl = glassOn(), u = user();
+    var nHist = store.hist().length, nWrong = store.wrong().length;
+    var c = syncCfg(), syncOn = !!(c.owner && c.repo && c.token);
+    function drow(title, desc, id, label, danger){
+      return '<div class="setrow"><div class="setlb"><b>' + title + '</b><i>' + desc + '</i></div>' +
+        '<button class="btn ghost small' + (danger ? ' danger' : '') + '" id="' + id + '">' + label + '</button></div>';
+    }
     var w = document.createElement('div');
     w.id = 'setSheet'; w.className = 'lgmask';
     w.innerHTML =
       '<div class="lgmask-bd" id="setBd"></div>' +
       '<div class="lgcard">' +
-        '<div class="lghead"><b>外观设置</b>' +
+        '<div class="lghead"><b>设置</b>' +
           '<button class="lgx" id="setX" aria-label="关闭">' + icX() + '</button></div>' +
         '<div class="setrow" style="border-top:0;padding-top:2px">' +
           '<div class="setlb"><b>主题</b><i>浅色是暖米纸感，深色是暗夜</i></div></div>' +
@@ -743,10 +754,18 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
           '<i>深色主题下的背景模糊、边缘高光与流动光带；关掉后变成纯色界面，更省电、旧手机更顺</i></div>' +
           '<button class="switch' + (gl?' on':'') + '" id="glassSw" role="switch" aria-checked="' + (gl?'true':'false') + '" aria-label="液态玻璃效果"><i></i></button></div>' +
         '<p class="lgtip" id="setHint" style="display:' + (th==='light' ? 'block' : 'none') + '">当前是浅色主题，液态玻璃只在深色主题下生效；切到「深色」就能看到区别。</p>' +
-        '<p class="lgtip">设置只保存在这台设备。顶栏右上角的月亮 / 太阳按钮仍可一键切换深浅色。</p>' +
+        '<p class="lgtip">外观设置只保存在这台设备。顶栏右上角的月亮 / 太阳按钮也能一键切换深浅色。</p>' +
+        '<div class="sethead">数据（本机）</div>' +
+        drow('历史记录', nHist ? ('已保存 ' + nHist + ' 次成绩') : '还没有记录', 'clrHist', '清空') +
+        drow('错题本', nWrong ? ('已收录 ' + nWrong + ' 道错题') : '错题本是空的', 'clrWrong', '清空') +
+        drow('登录信息', u ? ('学号 ' + esc(u.sid) + (u.name ? ' · ' + esc(u.name) : '') + (u.cls ? ' · ' + esc(u.cls) : '')) : '当前未登录', 'clrUser', u ? '清除' : '清除') +
+        drow('云同步', syncOn ? ('已配置：' + esc(c.owner) + ' / ' + esc(c.repo)) : '未开启', 'clrSync', '断开') +
+        drow('全部本机数据', '历史记录、错题本、登录信息、云同步设置全部删除，不可恢复（外观设置保留）', 'clrAll', '清除全部', true) +
+        '<p class="lgtip">清除只影响这台设备的数据，不会动云端仓库；云端记录会在下次开启云同步时被拉回来。</p>' +
       '</div>';
     document.body.appendChild(w);
   }
+  function rewriteSettings(){ if(document.getElementById('setSheet')) openSettings(); }
   function loginBtnHtml(){
     var u = user();
     if(!u) return icUser() + '<b>登录</b>';
@@ -1824,6 +1843,43 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
         });
         var hint = document.getElementById('setHint');
         if(hint) hint.style.display = (seg.getAttribute('data-th')==='light') ? 'block' : 'none';
+        return;
+      }
+      if(t.closest('#clrHist')){
+        if(confirm('清空全部历史记录（成绩）？')){
+          store.saveHist([]); toast('已清空历史记录'); renderHome(); rewriteSettings();
+        }
+        return;
+      }
+      if(t.closest('#clrWrong')){
+        if(confirm('清空错题本？已收录的错题会全部移除。')){
+          store.saveWrong([]); store.saveRm({}); toast('已清空错题本'); renderHome(); rewriteSettings();
+        }
+        return;
+      }
+      if(t.closest('#clrUser')){
+        if(!user()){ toast('当前未登录'); return; }
+        if(confirm('清除本机保存的学号 / 姓名 / 班级？')){
+          saveUser(null); closeSettings(); renderHome(); toast('已清除登录信息');
+        }
+        return;
+      }
+      if(t.closest('#clrSync')){
+        var sc = syncCfg();
+        if(!(sc.owner && sc.repo && sc.token)){ toast('本来就没有开启云同步'); return; }
+        if(confirm('断开云同步，并删除本机保存的 GitHub 令牌？')){
+          try{ localStorage.removeItem('nq_sync'); }catch(e){}
+          toast('已断开云同步'); renderHome(); rewriteSettings();
+        }
+        return;
+      }
+      if(t.closest('#clrAll')){
+        if(confirm('清除全部本机数据（历史记录、错题本、登录信息、云同步设置）？此操作不可恢复，外观设置会保留。')){
+          try{
+            ['nq_hist','nq_wrong','nq_rm','nq_user','nq_sync'].forEach(function(k){ localStorage.removeItem(k); });
+          }catch(e){}
+          closeSettings(); renderHome(); toast('已清除全部本机数据');
+        }
         return;
       }
       if(t.closest('#glassSw')){
