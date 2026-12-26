@@ -530,38 +530,116 @@ html[data-theme="dark"] .inp{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)}
 /* ---------- 电脑 / 平板横屏适配 ---------- */
 @media (min-width:900px){
   :root{--page-w:1000px}
-  .wrap{padding:0 22px 56px}
-  .topbar .inner{padding:13px 22px}
-  .topbar h1{font-size:17.5px}
-  .topbar p{font-size:12px}
-  .wrap.qz{max-width:880px}
-  .hero{padding:22px 24px}
-  .hero-top{gap:22px}
-  .heroline{font-size:19px}
-  .herosub{font-size:12.5px}
-  .herostats{gap:18px;margin-top:18px;padding-top:16px}
-  .herostats b{font-size:22px}
-  .papers{grid-template-columns:repeat(3,1fr);gap:14px}
-  .secs{grid-template-columns:repeat(3,1fr)}
-  .mytiles{grid-template-columns:repeat(5,1fr)}
-  .mytile{grid-column:auto}
-  .section-title{margin:26px 6px 12px;font-size:13.5px}
-  .stem{font-size:19px}
-  .opt{padding:15px 17px}
-  .score .n{font-size:64px}
-  .hitem{padding:14px 0}
-  .card{padding:18px}
+  body{font-size:17px}
+  .wrap{padding:0 22px 60px}
+  /* 顶栏 / 答题页头：整体放大一档 */
+  .topbar .inner{padding:15px 24px;gap:14px}
+  .topbar .logo{width:46px;height:46px;border-radius:15px}
+  .topbar .logo svg{width:26px;height:26px}
+  .topbar h1{font-size:20px}
+  .topbar p{font-size:13.5px}
+  .loginbtn{height:46px;padding:0 15px 0 10px;font-size:14.5px;gap:8px}
+  .loginbtn svg{width:22px;height:22px}
+  .loginbtn .ava{width:30px;height:30px;font-size:14px}
+  .topbar .themebtn,.topbar .setbtn{width:46px;height:46px}
+  .topbar .themebtn svg,.topbar .setbtn svg{width:22px;height:22px}
+  .qhead{padding:14px 24px}
+  .qhead .row{gap:14px}
+  .qhead .name{font-size:17.5px}
+  .qhead .count{font-size:14px}
+  .qmeta{margin-top:11px;gap:8px}
+  .iconbtn{font-size:14.5px;padding:9px 17px}
+  .chip{font-size:13px;padding:5px 13px}
+  .progress{height:5px;margin-top:11px}
+  /* 首页 */
+  .card{padding:24px 26px;border-radius:28px}
+  .hero{padding:26px 28px}
+  .hero-top{gap:26px}
+  .ringwrap{width:110px;height:110px}
+  .ringnum b{font-size:30px}
+  .ringnum span{font-size:11.5px}
+  .kicker{font-size:12.5px}
+  .heroline{font-size:24px}
+  .herosub{font-size:14.5px;margin-top:5px}
+  .btn.small{font-size:14.5px;padding:11px 19px}
+  .herostats{gap:20px;margin-top:20px;padding-top:18px}
+  .herostats b{font-size:29px}
+  .herostats span{font-size:12.5px}
+  .section-title{margin:30px 6px 14px;font-size:15.5px}
+  .section-title span{font-size:13px}
+  .papers{grid-template-columns:repeat(3,1fr);gap:16px}
+  .paper{padding:18px;border-radius:24px}
+  .ptag{font-size:12px;padding:2px 10px}
+  .pnum{font-size:25px}
+  .pn{font-size:19px;margin-top:10px}
+  .pd{font-size:13.5px;min-height:42px;line-height:1.55}
+  .pmore{font-size:13.5px;margin-top:10px}
+  .mods{gap:12px}
+  .mod{padding:15px 8px;border-radius:20px}
+  .mod b{font-size:25px}
+  .mod span{font-size:12.5px}
+  .mod i{font-size:11.5px}
+  details.skills{border-radius:24px;padding:0 18px}
+  details.skills>summary{font-size:16px;padding:17px 2px}
+  .secs{grid-template-columns:repeat(3,1fr);gap:10px}
+  .sec{font-size:14px;padding:12px 14px;border-radius:16px}
+  .sec span{font-size:12px}
+  .mytiles{grid-template-columns:repeat(5,1fr);gap:14px}
+  .mytile{grid-column:auto;padding:18px 10px 15px;border-radius:22px}
+  .mytile .mi{height:32px}
+  .mytile .mi svg{width:27px;height:27px}
+  .mytile b{font-size:15px}
+  .mytile i{font-size:12px}
+  .note{font-size:13.5px}
+  /* 答题页：字号放大、题目区加宽 */
+  .wrap.qz{max-width:var(--page-w)}
+  .stem{font-size:23px;line-height:1.68;margin:6px 0 22px}
+  .opts{gap:13px}
+  .opt{font-size:18px;padding:18px 20px;border-radius:22px;gap:15px}
+  .opt .k{flex:0 0 38px;height:38px;font-size:16px}
+  .fill label{font-size:14px}
+  .fill input{font-size:19px;padding:16px 18px}
+  .feedback{font-size:16px;line-height:1.75;padding:17px 20px}
+  .feedback b.h{font-size:17.5px}
+  .feedback .pill{font-size:13px;padding:4px 12px}
+  .feedback .kpline{font-size:14.5px}
+  .footbar{padding:16px 0 14px;gap:14px}
+  .btn{font-size:17px;padding:16px 26px}
+  .stat b{font-size:26px}
+  .stat span{font-size:12.5px}
+  /* 成绩 / 列表 */
+  .score .n{font-size:82px}
+  .score .u{font-size:19px}
+  .wrongitem{font-size:15px}
+  .hitem{font-size:15px;padding:16px 0}
+  .hitem .hs{width:60px;font-size:25px}
+  .hitem .hd{font-size:13px}
+  .hitem .sidtag{font-size:12px}
+  .empty{font-size:15px}
+  .fchip{font-size:14px;padding:8px 16px}
+  .inp{font-size:16.5px;padding:14px 16px}
+  /* 弹层 */
+  .lgcard{padding:24px 26px 22px;border-radius:28px}
+  .lghead b{font-size:17.5px}
+  .field span{font-size:13px}
+  .field input{font-size:16px;padding:14px 16px}
+  .setlb b{font-size:15.5px}
+  .setlb i{font-size:12.5px}
+  .segbtn{font-size:14.5px;padding:12px 8px}
+  .lgtip{font-size:12.5px}
+  #toast{font-size:15px;padding:13px 22px}
   /* 桌面滚动条 */
   *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar{width:11px;height:11px}
   ::-webkit-scrollbar-track{background:transparent}
   ::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;border:3px solid transparent;background-clip:content-box}
   ::-webkit-scrollbar-thumb:hover{background:var(--ink2);background-clip:content-box}
 }
 @media (min-width:1200px){
-  :root{--page-w:1140px}
+  :root{--page-w:1160px}
   .secs{grid-template-columns:repeat(4,1fr)}
-  .wrap.qz{max-width:920px}
+  .stem{font-size:24px}
+  .opt{font-size:19px;padding:19px 22px}
 }
 /* 鼠标设备：悬停反馈 */
 @media (hover:hover) and (pointer:fine){
